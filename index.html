@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<title>line-clamp demo</title>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./interactive-demo.js"></script>
+
+<!-- Will be used as the default content for the interactive-demo components -->
+<template id="default-demo-content">
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
+    tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+    quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+    consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+    cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat
+    non proident, sunt in culpa qui officia deserunt mollit anim id est
+    laborum.</p>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
+    tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+    quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+    consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+    cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat
+    non proident, sunt in culpa qui officia deserunt mollit anim id est
+    laborum.</p>
+</template>
+
+<h1><code>line-clamp</code></h1>
+
+<p>For a long time, the <code>-webkit-line-clamp</code> property has allowed
+web developers to take text content that might be long, and to clamp it to a
+specific number of lines. This is useful to show a preview of a blog post, but
+it especially shines for user-generated content that might be arbitrary long,
+such as YouTube comments.</p>
+
+<interactive-demo properties="
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+"></interactive-demo>
+
+<p>But you'll notice that you need two other properties to be able to use this:
+<code>display: -webkit-box</code> and <code>-webkit-box-orient: vertical</code>.
+These are old versions of flexbox properties (<code>display: flex</code> and
+<code>flex-direction: column</code>) which are only needed for legacy
+reasons.</p>
+
+<p>You'll notice that the demo above also has <code>overflow: hidden</code>.
+It used to be the case that without it, the clamped content would still show,
+overflowing the container. This might no longer be the case in modern browsers,
+as they become closer to a standardized behavior.</p>
+
+<p>But with the unprefixed <code>line-clamp</code> property, you only need one
+property to achieve this same effect:</p>
+
+<interactive-demo properties="
+    line-clamp: 5;
+"></interactive-demo>
+
+<p>And a standard <code>line-clamp</code> property also lets us add new
+functionality that wasn't available before. For example, clamping lines based on
+a height:</p>
+
+<interactive-demo properties="
+    line-clamp: auto;
+    max-height: 400px;
+"></interactive-demo>

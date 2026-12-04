@@ -1,0 +1,53 @@
+interactive-demo {
+    display: flex;
+    flex-direction: row;
+    max-width: 800px;
+    margin: auto;
+
+    border: 1px solid gray;
+
+    min-height: 3lh;
+
+    &.error {
+        border: 2px solid red;
+        color: red;
+    }
+
+    .styles {
+        align-self: center;
+        font-family: monospace;
+        list-style: none;
+        padding-left: 0;
+        flex-basis: content;
+        padding-block: 1.25em;
+        
+        input[type=text].value {
+            appearance: none;
+            appearance: base;
+            field-sizing: content;
+            font: inherit;
+            border: none;
+        }
+
+        li.unsupported {
+            &::before {
+                content: "⚠️";
+            }
+            input[type=checkbox] {
+                display: none;
+            }
+        }
+    }
+
+    .demoContainer {
+        flex-basis: 20%;
+        flex-grow: 1;
+        border: 1px solid gray;
+        padding: .5em;
+        
+        /* TODO: how do we make sure the demo height doesn't grow the flexbox's
+         * size? */
+        align-self: stretch;
+        overflow: auto;
+    }
+}
