@@ -69,12 +69,12 @@ class Property {
       this.#checked = checkbox.checked;
       this.#update();
     });
-    this.li.append(checkbox);
     
-    const propertySpan = document.createElement("span");
-    propertySpan.className = "property";
-    propertySpan.textContent = property;
-    this.li.append(propertySpan);
+    const propertyLabel = document.createElement("label");
+    propertyLabel.className = "property";
+    propertyLabel.append(checkbox);
+    propertyLabel.append(`${property}`);
+    this.li.append(propertyLabel);
     this.li.append(document.createTextNode(": "));
 
     const textbox = document.createElement("input");

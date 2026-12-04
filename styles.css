@@ -1,8 +1,10 @@
 interactive-demo {
     display: flex;
     flex-direction: row;
-    max-width: 800px;
-    margin: auto;
+    gap: 0 1em;
+    max-width: 50em;
+    margin-inline: auto;
+    margin-block: 0 2em;
 
     border: 1px solid gray;
 
@@ -14,12 +16,14 @@ interactive-demo {
     }
 
     .styles {
-        align-self: center;
+        align-self: baseline;
         font-family: monospace;
+        font-size: smaller;
         list-style: none;
-        padding-left: 0;
+        padding-inline: 0.5em;
         flex-basis: content;
         padding-block: 1.25em;
+        margin-block: 0;
         
         input[type=text].value {
             appearance: none;
@@ -42,12 +46,39 @@ interactive-demo {
     .demoContainer {
         flex-basis: 20%;
         flex-grow: 1;
-        border: 1px solid gray;
-        padding: .5em;
+        border-inline-start: 1px solid gray;
+        padding: 1.25em .5em;
         
         /* TODO: how do we make sure the demo height doesn't grow the flexbox's
          * size? */
-        align-self: stretch;
+        align-self: baseline;
         overflow: auto;
+        font-family: sans-serif;
+        font-weight: 100;
+        
+        div {
+          background: #0002;
+          
+          p {
+            margin-block: 0;
+          }
+          p + p {
+            text-indent: 3ch;
+          }
+        }
     }
+}
+
+body {
+  max-width: 60em; 
+  margin-inline: auto;
+  font-size: 1rem;
+  line-height: 1.4;
+  
+  p code {
+    font-size: smaller;
+    background: #FED;
+    padding-inline: 0.5ch;
+    padding-block: 0.125ch;
+  }
 }
