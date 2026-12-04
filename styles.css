@@ -57,14 +57,23 @@ interactive-demo {
         font-weight: 100;
         
         div {
-          background: #0002;
-          
-          p {
-            margin-block: 0;
-          }
-          p + p {
-            text-indent: 3ch;
-          }
+            background: #0002;
+            img.block {
+                display: block;
+            }
+            img.float {
+            	float: right;
+            }
+            
+            p {
+                margin-block: 0;
+                & + p {
+                    text-indent: 3ch;
+                }
+                img {
+                    height: 20px;
+                }
+            }
         }
     }
 }
@@ -74,7 +83,8 @@ body {
   margin-inline: auto;
   font-size: 1rem;
   line-height: 1.4;
-  
+  scrollbar-gutter: stable;
+
   p code {
     font-size: smaller;
     background: #FED;
