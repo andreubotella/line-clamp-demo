@@ -116,7 +116,8 @@ class Property {
       const prefix = evt.target.value.slice(0, lastTokenStart);
       const suffix = evt.target.value.slice(lastTokenStart + token.length);
       let value = Number(match[1]);
-      value += (evt.key === "ArrowUp") ? 1 : -1;
+      let delta = evt.shiftKey ? 10 : 1;
+      value += (evt.key === "ArrowUp") ? delta : -1 * delta;
 
       const stringValue = String(value);
       evt.target.value = this.#value = prefix + stringValue + (match[2] ?? "") + suffix;
