@@ -48,14 +48,14 @@ It used to be the case that without it, the clamped content would still show,
 overflowing the container. This might no longer be the case in modern browsers,
 as they become closer to a standardized behavior.</p>
 
-<p>But with the unprefixed <code>line-clamp</code> property, you only need one
+<p>With the unprefixed <code>line-clamp</code> property, you only need one
 property to achieve this same effect:</p>
 
 <interactive-demo properties="
     line-clamp: 5;
 "></interactive-demo>
 
-<p>And a standard <code>line-clamp</code> property also lets us add new
+<p>A standard <code>line-clamp</code> property also lets us add new
 functionality that wasn't available before. For example, clamping lines based on
 a height:</p>
 
@@ -64,4 +64,38 @@ a height:</p>
     max-height: 100px;
 "></interactive-demo>
 
-<p>TODO</p>
+<p>You can also supply your own text in place of the standard ellipis. You cannot style the supplied text (or the standard ellipsis) differently from the rest of the text, however.</p>
+
+<interactive-demo properties="
+    line-clamp: auto '  [more]';
+    max-height: 100px;
+"></interactive-demo>
+
+
+<h2>Things That Don’t Count</h2>
+
+<p>Block-level images <strong>do not count</strong> toward the line count, as they do not generate line boxes.  Thus, in the following example, the <code>max-height</code> must be increased to at least 154 pixels before more content is revealed, at which point both a block-level image and another paragraph will be revealed simultaneously.</p>
+
+<interactive-demo properties="
+    line-clamp: auto;
+    max-height: 150px;
+">
+<p><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""> Boxes!</p>
+<img src="box.svg" alt="" class="block">
+<p><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""> Boxes.</p>
+</interactive-demo>
+
+<p>Floated descendants will appear within the visible area of a line-clamped element, but do not contribute to the line counting and will be clipped outside the visible area.</p>
+
+<interactive-demo properties="
+    line-clamp: 3;
+">
+<img src="box.svg" alt="" class="float">
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
+tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat
+non proident, sunt in culpa qui officia deserunt mollit anim id est
+laborum.</p>
+</interactive-demo>
