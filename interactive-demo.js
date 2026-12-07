@@ -108,7 +108,7 @@ class Property {
       }
 
       const token = evt.target.value.slice(lastTokenStart).split()[0];
-      const match = /^(\d+)(em|rem|ex|rex|cap|rcap|ch|rch|ic|ric|lh|rlh|cm|mm|Q|in|pt|pc|px)?$/i.exec(token);
+      const match = /^([+-]?(?:\d+|\d*\.(\d+)))(\w+)?$/.exec(token);
       if (match === null) {
         return;
       }
@@ -116,11 +116,20 @@ class Property {
       const prefix = evt.target.value.slice(0, lastTokenStart);
       const suffix = evt.target.value.slice(lastTokenStart + token.length);
       let value = Number(match[1]);
-      let delta = evt.shiftKey ? 10 : 1;
+      let precision = match[2]?.length ?? 0;
+      let delta;
+      if (evt.shiftKey && !evt.ctrlKey) {
+        delta = 10;
+      } else if (evt.ctrlKey) {
+        delta = 0.1;
+        precision = Math.max(precision, 1);
+      } else {
+        delta = 1;
+      }
       value += (evt.key === "ArrowUp") ? delta : -1 * delta;
 
-      const stringValue = String(value);
-      evt.target.value = this.#value = prefix + stringValue + (match[2] ?? "") + suffix;
+      const stringValue = value.toFixed(precision);
+      evt.target.value = this.#value = prefix + stringValue + (match[3] ?? "") + suffix;
       evt.target.selectionStart = evt.target.selectionEnd = prefix.length + stringValue.length;
       this.#update();
 
