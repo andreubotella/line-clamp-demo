@@ -5,9 +5,7 @@ interactive-demo {
     max-width: 50em;
     margin-inline: auto;
     margin-block: 0 2em;
-
     border: 1px solid gray;
-
     min-height: 3lh;
 
     &.error {
@@ -76,6 +74,15 @@ interactive-demo {
             }
         }
     }
+
+    &.stacked {
+        flex-direction: column;
+        
+        .demoContainer {
+            border-inline-start: none;
+            border-block-start: 1px solid gray;
+        }
+    }
 }
 
 body {
@@ -87,7 +94,7 @@ body {
 
   p code {
     font-size: smaller;
-    background: #FED;
+    background: #FEDC;
     padding-inline: 0.5ch;
     padding-block: 0.125ch;
   }

@@ -71,6 +71,13 @@ a height:</p>
     max-height: 100px;
 "></interactive-demo>
 
+<p>Browsers <em>may</em> truncate the string if it is “absurdly long”.  The specification does not define how long a string has to be to become absurd.</p>
+
+<interactive-demo properties="
+    line-clamp: auto ' (the element’s content is clamped here)';
+    max-height: 100px;
+"></interactive-demo>
+
 
 <h2>Things That Don’t Count</h2>
 
@@ -85,12 +92,13 @@ a height:</p>
 <p><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""><img src="box.svg" alt=""> Boxes.</p>
 </interactive-demo>
 
-<p>Floated descendants will appear within the visible area of a line-clamped element, but do not contribute to the line counting and will be clipped outside the visible area.</p>
+<p>Floated descendants will appear within the visible area of a line-clamped element, but do not contribute to the line counting and are not clipped outside the visible area unless <code>overflow</code> is set to <code>hidden</code>.</p>
 
 <interactive-demo properties="
     line-clamp: 3;
+    overflow: hidden;
 ">
-<img src="box.svg" alt="" class="float">
+<img src="box.svg" style="background:#FEDC;" alt="" class="float">
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
 tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
 quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
