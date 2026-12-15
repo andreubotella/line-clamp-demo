@@ -93,7 +93,7 @@ interactive-demo {
             background: #0002;
             border: 1px solid black;
             font-family: sans-serif;
-            font-weight: 100;
+            color: #333;
 
             /* This seems to be the only way to not have the contents of the
              * demo affect the height of the flexbox, by making not
