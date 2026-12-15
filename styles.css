@@ -1,12 +1,12 @@
 interactive-demo {
     display: flex;
     flex-direction: row;
-    gap: 0 1em;
+    flex-wrap: nowrap;
     max-width: 50em;
     margin-inline: auto;
     margin-block: 0 2em;
     border: 1px solid gray;
-    min-height: 3lh;
+    min-height: 7lh;
 
     &.error {
         border: 2px solid red;
@@ -14,22 +14,54 @@ interactive-demo {
     }
 
     .styles {
-        align-self: baseline;
+        align-self: flex-start;
         font-family: monospace;
         font-size: smaller;
-        list-style: none;
-        padding-inline: 0.5em;
         flex-basis: content;
-        padding-block: 1.25em;
+        padding: 1em;
         margin-block: 0;
-        
+
+        ul {
+            display: grid;
+            padding: 0;
+            grid-template-columns: 1fr auto;
+            column-gap: .5em;
+            li {
+                display: contents;
+            }
+        }
+
+        .property {
+            color: rgb(56, 56, 61);
+        }
+        .propertyName {
+            color: rgb(0, 116, 232);
+        }
         input[type=text].value {
             appearance: none;
             appearance: base;
             field-sizing: content;
             font: inherit;
+            padding: 0;
             border: none;
+            text-decoration: inherit;
+            color: rgb(221, 0, 169);
         }
+
+        li:is(.unsupported, .disabled) {
+            --base-color: gray;
+            --mix: 35%;
+            .property {
+                text-decoration: line-through 2px var(--base-color);
+                color: color-mix(in srgb-linear, var(--mix) var(--base-color), rgb(56, 56, 61));
+            }
+            .propertyName {
+                color: color-mix(in srgb-linear, var(--mix) var(--base-color), rgb(0, 116, 232));
+            }
+            .value {
+                color: color-mix(in srgb-linear, var(--mix) var(--base-color), rgb(221, 0, 169));
+            }
+         }
 
         li.unsupported {
             &::before {
@@ -39,23 +71,37 @@ interactive-demo {
                 display: none;
             }
         }
+
+        button.reset {
+            display: block;
+            margin: auto;
+        }
     }
 
     .demoContainer {
         flex-basis: 20%;
         flex-grow: 1;
         border-inline-start: 1px solid gray;
-        padding: 1.25em .5em;
+        --demo-padding: .5em;
+        padding: var(--demo-padding);
         
-        /* TODO: how do we make sure the demo height doesn't grow the flexbox's
-         * size? */
-        align-self: baseline;
-        overflow: auto;
-        font-family: sans-serif;
-        font-weight: 100;
+        align-self: stretch;
+        overflow-y: scroll;
+        position: relative;
         
-        div {
+        & > div {
             background: #0002;
+            border: 1px solid black;
+            font-family: sans-serif;
+            font-weight: 100;
+
+            /* This seems to be the only way to not have the contents of the
+             * demo affect the height of the flexbox, by making not
+             * .demoContainer but its child an abspos. */
+            position: absolute;
+            left: var(--demo-padding);
+            right: var(--demo-padding);
+
             img.block {
                 display: block;
             }

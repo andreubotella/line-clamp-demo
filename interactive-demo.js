@@ -2,13 +2,16 @@ const defaultDemoContent = document.getElementById("default-demo-content");
 
 // Light DOM contents:
 // <interactive-demo>
-//   <ul class="styles">
-//     <li> <!-- might have class="unsupported" -->
-//       <input type="checkbox">
-//       <span class="property">(property name)</span>:
-//       <input type="text">
-//     </li>
-//   </ul>
+//   <div class="styles">
+//     <ul>
+//       <li> <!-- might have class="unsupported" -->
+//         <input type="checkbox">
+//         <span class="property">(property name)</span>:
+//         <input type="text">
+//       </li>
+//     </ul>
+//     <button>Reset</button>
+//   </div>
 //   <div class="demoContainer">
 //     <div> <!-- this div will have the styles -->
 //       (content populated from default-demo-content, or from the content of
@@ -30,13 +33,28 @@ class InteractiveDemo extends HTMLElement {
         demoDiv.appendChild(defaultDemoContent.content.cloneNode(true));
       }
 
-      const stylesUl = document.createElement("ul");
-      stylesUl.className = "styles";
-      this.appendChild(stylesUl);
+      const stylesDiv = document.createElement("div");
+      stylesDiv.className = "styles";
+      this.appendChild(stylesDiv);
 
+      const propHandlers = [];
+      const stylesUl = document.createElement("ul");
+      stylesDiv.appendChild(stylesUl);
       for (const [property, value] of properties) {
-        stylesUl.appendChild(new Property(property, value, demoDiv).li);
+        const handler = new PropHandler(property, value, demoDiv);
+        propHandlers.push(handler);
+        stylesUl.appendChild(handler.li);
       }
+
+      const resetBtn = document.createElement("button");
+      resetBtn.className = "reset";
+      resetBtn.textContent = "Reset";
+      resetBtn.addEventListener("click", () => {
+        for (const handler of propHandlers) {
+          handler.reset();
+        }
+      });
+      stylesDiv.appendChild(resetBtn);
 
       const demoContainer = document.createElement("div");
       demoContainer.className = "demoContainer";
@@ -49,48 +67,70 @@ class InteractiveDemo extends HTMLElement {
   }
 }
 
-class Property {
+class PropHandler {
   li;
+  #demoEl;
+  #checkbox;
+  #textbox;
   #property;
+  #initialValue;
   #value;
   #checked = true;
-  #demoEl;
+  #onUpdate
 
-  constructor(property, value, demoEl) {
+  constructor(property, value, demoEl, onUpdate) {
     this.#property = property;
     this.#demoEl = demoEl;
+    this.#initialValue = value;
+    this.#onUpdate = onUpdate;
 
     this.li = document.createElement("li");
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = true;
-    checkbox.addEventListener("change", () => {
-      this.#checked = checkbox.checked;
+    this.#checkbox = document.createElement("input");
+    this.#checkbox.id = window.crypto.randomUUID();
+    this.#checkbox.type = "checkbox";
+    this.#checkbox.checked = true;
+    this.#checkbox.addEventListener("change", () => {
+      this.#checked = this.#checkbox.checked;
       this.#update();
     });
+    this.li.append(this.#checkbox);
+
+    const span = document.createElement("span")
+    span.className = "property";
+    this.li.append(span);
     
     const propertyLabel = document.createElement("label");
-    propertyLabel.className = "property";
-    propertyLabel.append(checkbox);
+    propertyLabel.htmlFor = this.#checkbox.id;
+    propertyLabel.className = "propertyName";
     propertyLabel.append(`${property}`);
-    this.li.append(propertyLabel);
-    this.li.append(document.createTextNode(": "));
+    span.append(propertyLabel);
+    span.append(document.createTextNode(": "));
 
-    const textbox = document.createElement("input");
-    textbox.className = "value";
-    textbox.type = "text";
-    textbox.value = value;
+    this.#textbox = document.createElement("input");
+    this.#textbox.className = "value";
+    this.#textbox.type = "text";
+    this.#textbox.value = value;
     this.#value = value;
-    textbox.addEventListener("change", () => {
-      this.#value = textbox.value = textbox.value.trim();
+    this.#textbox.addEventListener("change", () => {
+      this.#value = this.#textbox.value = this.#textbox.value.trim();
       this.#update();
     });
-    textbox.addEventListener("keydown", evt => this.#handleKeyDown(evt));
-    this.li.append(textbox);
+    this.#textbox.addEventListener("keydown", evt => this.#handleKeyDown(evt));
+    span.append(this.#textbox);
 
-    this.li.append(document.createTextNode(";"));
+    span.append(document.createTextNode(";"));
 
+    this.#update();
+  }
+
+  isInitialValue() {
+    return this.#checked && this.#value === this.#initialValue;
+  }
+
+  reset() {
+    this.#value = this.#textbox.value = this.#initialValue;
+    this.#checked = this.#checkbox.checked = true;
     this.#update();
   }
 
@@ -147,6 +187,7 @@ class Property {
   #update() {
     const supported = CSS.supports(this.#property, this.#value);
     this.li.classList.toggle("unsupported", !supported);
+    this.li.classList.toggle("disabled", !this.#checked);
     this.#demoEl.style[this.#property] = (this.#checked && supported) ? this.#value : "";
   }
 }
