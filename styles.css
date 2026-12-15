@@ -20,15 +20,21 @@ interactive-demo {
         flex-basis: content;
         padding: 1em;
         margin-block: 0;
+        min-width: 15em;
+        overflow-x: auto;
 
         ul {
             display: grid;
             padding: 0;
-            grid-template-columns: 1fr auto;
+            grid-template-columns: min-content auto;
             column-gap: .5em;
             li {
                 display: contents;
             }
+        }
+
+        input[type=checkbox], li::before {
+            justify-self: center;
         }
 
         .property {
@@ -46,6 +52,7 @@ interactive-demo {
             border: none;
             text-decoration: inherit;
             color: rgb(221, 0, 169);
+            outline-offset: 2px;
         }
 
         li:is(.unsupported, .disabled) {
@@ -84,6 +91,7 @@ interactive-demo {
         border-inline-start: 1px solid gray;
         --demo-padding: .5em;
         padding: var(--demo-padding);
+        min-width: 20em;
         
         align-self: stretch;
         overflow-y: scroll;
@@ -91,7 +99,8 @@ interactive-demo {
         
         & > div {
             background: #0002;
-            border: 1px solid black;
+            border: 1px solid #333;
+            padding: 5px;
             font-family: sans-serif;
             color: #333;
 

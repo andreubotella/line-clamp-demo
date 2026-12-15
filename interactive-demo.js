@@ -37,15 +37,6 @@ class InteractiveDemo extends HTMLElement {
       stylesDiv.className = "styles";
       this.appendChild(stylesDiv);
 
-      const propHandlers = [];
-      const stylesUl = document.createElement("ul");
-      stylesDiv.appendChild(stylesUl);
-      for (const [property, value] of properties) {
-        const handler = new PropHandler(property, value, demoDiv);
-        propHandlers.push(handler);
-        stylesUl.appendChild(handler.li);
-      }
-
       const resetBtn = document.createElement("button");
       resetBtn.className = "reset";
       resetBtn.textContent = "Reset";
@@ -54,6 +45,27 @@ class InteractiveDemo extends HTMLElement {
           handler.reset();
         }
       });
+
+      const propHandlers = [];
+      let updateRequested = false;
+      function onUpdate() {
+        if (!updateRequested) {
+          updateRequested = true;
+          requestAnimationFrame(() => {
+            updateRequested = false;
+            resetBtn.disabled = propHandlers.every(h => h.isInitialValue());
+          });
+        }
+      }
+
+      const stylesUl = document.createElement("ul");
+      stylesDiv.appendChild(stylesUl);
+      for (const [property, value] of properties) {
+        const handler = new PropHandler(property, value, demoDiv, onUpdate);
+        propHandlers.push(handler);
+        stylesUl.appendChild(handler.li);
+      }
+
       stylesDiv.appendChild(resetBtn);
 
       const demoContainer = document.createElement("div");
@@ -75,8 +87,7 @@ class PropHandler {
   #property;
   #initialValue;
   #value;
-  #checked = true;
-  #onUpdate
+  #onUpdate;
 
   constructor(property, value, demoEl, onUpdate) {
     this.#property = property;
@@ -91,25 +102,26 @@ class PropHandler {
     this.#checkbox.type = "checkbox";
     this.#checkbox.checked = true;
     this.#checkbox.addEventListener("change", () => {
-      this.#checked = this.#checkbox.checked;
       this.#update();
     });
     this.li.append(this.#checkbox);
 
-    const span = document.createElement("span")
-    span.className = "property";
-    this.li.append(span);
-    
     const propertyLabel = document.createElement("label");
+    propertyLabel.className = "property";
     propertyLabel.htmlFor = this.#checkbox.id;
-    propertyLabel.className = "propertyName";
-    propertyLabel.append(`${property}`);
-    span.append(propertyLabel);
-    span.append(document.createTextNode(": "));
+    this.li.append(propertyLabel);
+
+    const propertyName = document.createElement("span");
+    propertyName.className = "propertyName";
+    propertyName.append(`${property}`);
+    propertyLabel.append(propertyName);
+    
+    propertyLabel.append(document.createTextNode(": "));
 
     this.#textbox = document.createElement("input");
     this.#textbox.className = "value";
     this.#textbox.type = "text";
+    this.#textbox.spellcheck = false;
     this.#textbox.value = value;
     this.#value = value;
     this.#textbox.addEventListener("change", () => {
@@ -117,20 +129,20 @@ class PropHandler {
       this.#update();
     });
     this.#textbox.addEventListener("keydown", evt => this.#handleKeyDown(evt));
-    span.append(this.#textbox);
+    propertyLabel.append(this.#textbox);
 
-    span.append(document.createTextNode(";"));
+    propertyLabel.append(document.createTextNode(";"));
 
     this.#update();
   }
 
   isInitialValue() {
-    return this.#checked && this.#value === this.#initialValue;
+    return this.#checkbox.checked && this.#value === this.#initialValue;
   }
 
   reset() {
     this.#value = this.#textbox.value = this.#initialValue;
-    this.#checked = this.#checkbox.checked = true;
+    this.#checkbox.checked = true;
     this.#update();
   }
 
@@ -187,8 +199,9 @@ class PropHandler {
   #update() {
     const supported = CSS.supports(this.#property, this.#value);
     this.li.classList.toggle("unsupported", !supported);
-    this.li.classList.toggle("disabled", !this.#checked);
-    this.#demoEl.style[this.#property] = (this.#checked && supported) ? this.#value : "";
+    this.li.classList.toggle("disabled", !this.#checkbox.checked);
+    this.#demoEl.style[this.#property] = (this.#checkbox.checked && supported) ? this.#value : "";
+    this.#onUpdate();
   }
 }
 
